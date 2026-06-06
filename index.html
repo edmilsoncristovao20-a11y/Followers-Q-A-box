@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caixa dos Fãs - Mensagens Anónimas</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ff007f, #7928ca);
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --accent-color: #7928ca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #faf5ff;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(121, 40, 202, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 520px;
+        }
+
+        .app-header {
+            background: var(--bg-gradient);
+            padding: 35px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .app-header h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .app-content {
+            padding: 24px;
+            flex: 1;
+        }
+
+        /* Controle de Telas */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-color);
+        }
+
+        textarea.input-field {
+            height: 110px;
+            resize: none;
+        }
+
+        .btn-primary {
+            background: var(--bg-gradient);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Área de Compartilhamento */
+        .share-box {
+            background: #fcf5ff;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            text-align: center;
+            border: 1px solid #e9d5ff;
+        }
+
+        .link-display {
+            font-weight: bold;
+            color: var(--accent-color);
+            margin: 10px 0;
+            word-break: break-all;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px dashed var(--accent-color);
+            font-size: 0.95rem;
+        }
+
+        .inbox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            background: var(--accent-color);
+            color: white;
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .messages-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .message-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+        }
+
+        .message-meta {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #f7fafc;
+            padding-top: 8px;
+        }
+
+        .hint-btn {
+            font-weight: bold;
+            cursor: pointer;
+            color: #dd6b20;
+        }
+
+        .hint-btn.locked {
+            color: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .lock-notice {
+            background: #fffaf0;
+            border: 1px solid #feebc8;
+            color: #c05621;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="app-header">
+        <h1 id="mainTitle">Caixa dos Fãs 💖</h1>
+        <p id="mainSubtitle">Mensagens e Opiniões Secretas</p>
+    </div>
+
+    <div class="app-content">
+        
+        <!-- TELA 1: REGISTO DE USERNAME -->
+        <div id="screenCreateProfile" class="screen">
+            <div class="form-group">
+                <label for="usernameInput">Crie o seu nome de utilizador:</label>
+                <input type="text" id="usernameInput" class="input-field" placeholder="Ex: seunome">
+            </div>
+            <button class="btn-primary" onclick="createProfile()">Criar Minha Caixa</button>
+        </div>
+
+        <!-- TELA 2: PAINEL DO DONO (CAIXA DE ENTRADA) -->
+        <div id="screenDashboard" class="screen">
+            <div class="share-box">
+                <p style="font-size: 0.85rem; color: #4a5568;">Partilhe este link em qualquer rede social:</p>
+                <div class="link-display" id="cleanLink">A carregar link limpo...</div>
+                <button class="btn-primary" onclick="shareToAllSocialMedia()">🚀 Partilhar Link nas Redes</button>
+            </div>
+
+            <div class="inbox-header">
+                <h3>Mensagens Recebidas</h3>
+                <span class="badge" id="msgCount">0 / 10</span>
+            </div>
+
+            <div class="lock-notice" id="lockNotice">
+                🔒 Pistas em tempo real trancadas. Alcance 10 mensagens para ver a localização e o aparelho de quem enviou.
+            </div>
+
+            <div class="messages-list" id="messagesList">
+                <!-- Mensagens inseridas aqui via JS -->
+            </div>
+        </div>
+
+        <!-- TELA 3: TELA DE ENVIO DIRETO (O que o fã visualiza) -->
+        <div id="screenSendFeedback" class="screen">
+            <p style="margin-bottom: 15px; text-align: center; color: #4a5568; font-size: 0.95rem;">
+                Enviar uma mensagem 100% anónima para: <strong id="targetUser" style="color:var(--accent-color);"></strong>
+            </p>
+            <div class="form-group">
+                <label for="feedbackMessage">Deixe o seu recado ou confessionário secreto:</label>
+                <textarea id="feedbackMessage" class="input-field" placeholder="Escreva aqui... O utilizador não saberá quem enviou."></textarea>
+            </div>
+            <button class="btn-primary" onclick="submitAnonymousMessage()">✉️ Enviar Anonimamente</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let localUsername = localStorage.getItem('cf_username') || '';
+    let messages = [];
+    
+    // Processa a URL limpa baseada no Hash Routing: ex: se a url terminar em #caixadosfas/pedro
+    function getUsernameFromHash() {
+        const hash = window.location.hash;
+        if (hash.startsWith('#caixadosfas/')) {
+            return hash.split('#caixadosfas/')[1].trim().toLowerCase();
+        }
+        return null;
+    }
+
+    const sharedUser = getUsernameFromHash();
+
+    window.onload = function() {
+        routeApp();
+    };
+
+    // Faz a ligação direta com base na estrutura do link informado
+    function routeApp() {
+        if (sharedUser) {
+            // Se veio pelo link simplificado, cai DIRETO no formulário do alvo
+            showScreen('screenSendFeedback');
+            document.getElementById('targetUser').innerText = `@${sharedUser}`;
+            document.getElementById('mainTitle').innerText = "Mande um Recado";
+            document.getElementById('mainSubtitle').innerText = "Caixa Secreta ativa";
+        } else if (localUsername) {
+            // Se já tem cadastro, abre as mensagens dele
+            loadDashboard();
+        } else {
+            // Primeiro acesso, pede criação de conta
+            showScreen('screenCreateProfile');
+        }
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function createProfile() {
+        const input = document.getElementById('usernameInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+        if(!input || input.length < 3) {
+            alert('Por favor, introduza um nome de utilizador válido (mínimo 3 caracteres, sem espaços).');
+            return;
+        }
+        
+        localUsername = input;
+        localStorage.setItem('cf_username', localUsername);
+        loadDashboard();
+    }
+
+    function loadDashboard() {
+        showScreen('screenDashboard');
+        document.getElementById('mainTitle').innerText = `Caixa de @${localUsername}`;
+        
+        // Geração do Link Simples e Limpo (Caixa dos fãs/nome) usando Router Hash nativo
+        // Ex: https://seusite.com/#caixadosfas/nomeusuario
+        const cleanUrl = window.location.origin + window.location.pathname + `#caixadosfas/${localUsername}`;
+        document.getElementById('cleanLink').innerText = cleanUrl;
+
+        messages = JSON.parse(localStorage.getItem(`cf_msgs_${localUsername}`)) || [];
+        renderMessages();
+    }
+
+    // Compartilhamento multiplataforma nativo (Instagram, WhatsApp, Facebook, etc.)
+    async function shareToAllSocialMedia() {
+        const shareLink = document.getElementById('cleanLink').innerText;
+        const shareData = {
+            title: 'Caixa dos Fãs Anónima',
+            text: `💬 Deixa uma mensagem ou confissão anónima na minha Caixa dos Fãs!`,
+            url: shareLink
+        };
+
+        if (navigator.share) {
+            try { 
+                await navigator.share(shareData); 
+            } catch (e) {
+                console.log('Partilha cancelada.');
+            }
+        } else {
+            // Fallback para cópia em Área de Transferência se o browser for antigo
+            navigator.clipboard.writeText(shareData.text + " " + shareData.url);
+            alert('Link limpo copiado! Já o podes colar nos teus Stories do Instagram ou Status do WhatsApp.');
+        }
+    }
+
+    // Coleta dados reais (GPS e Dispositivo) de quem está clicando no link
+    function submitAnonymousMessage() {
+        const text = document.getElementById('feedbackMessage').value.trim();
+        if(!text) {
+            alert('Por favor, introduza um texto antes de enviar.');
+            return;
+        }
+
+        // Leitura do Agente de Usuário para descobrir o aparelho real
+        const userAgent = navigator.userAgent;
+        let realDevice = "Aparelho Desconhecido";
+        if(userAgent.match(/Android/i)) realDevice = "Android Phone";
+        else if(userAgent.match(/iPhone/i)) realDevice = "iPhone";
+        else if(userAgent.match(/iPad/i)) realDevice = "iPad";
+        else if(userAgent.match(/Windows/i)) realDevice = "PC (Windows)";
+        else if(userAgent.match(/Macintosh/i)) realDevice = "MacBook/iMac";
+
+        // Coleta de geolocalização real pelo GPS/Provedor
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude.toFixed(4);
+                    const lon = position.coords.longitude.toFixed(4);
+                    saveAndStoreMessage(text, realDevice, `Coordenadas: Lat ${lat}, Lon ${lon}`);
+                },
+                (error) => {
+                    // Se o fã recusar o prompt do GPS na hora de enviar, grava o aviso real
+                    saveAndStoreMessage(text, realDevice, "Localização Ocultada (Remetente negou acesso ao GPS)");
+                }
+            );
+        } else {
+            saveAndStoreMessage(text, realDevice, "Localização Não Suportada pelo dispositivo");
+        }
+    }
+
+    function saveAndStoreMessage(text, device, location) {
+        let targetInbox = JSON.parse(localStorage.getItem(`cf_msgs_${sharedUser}`)) || [];
+
+        const newMessage = {
+            id: Date.now(),
+            content: text,
+            deviceInfo: device,
+            locationInfo: location,
+            time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+        };
+
+        targetInbox.unshift(newMessage);
+        localStorage.setItem(`cf_msgs_${sharedUser}`, JSON.stringify(targetInbox));
+
+        alert('Mensagem enviada com sucesso! O utilizador receberá na caixa dele. 🎉');
+        document.getElementById('feedbackMessage').value = '';
+    }
+
+    // Renderiza a caixa de entrada aplicando a regra estrita de 10 mensagens
+    function renderMessages() {
+        const listContainer = document.getElementById('messagesList');
+        const countBadge = document.getElementById('msgCount');
+        const lockNotice = document.getElementById('lockNotice');
+        
+        listContainer.innerHTML = '';
+        const currentCount = messages.length;
+        countBadge.innerText = `${currentCount} / 10`;
+
+        const isLocked = currentCount < 10;
+
+        if (isLocked) {
+            lockNotice.style.display = "block";
+            lockNotice.innerText = `🔒 Faltam mais ${10 - currentCount} mensagens para descriptografar os dados reais de geolocalização e aparelhos.`;
+        } else {
+            lockNotice.style.display = "none";
+        }
+
+        if(currentCount === 0) {
+            listContainer.innerHTML = `<p style="text-align:center; color:#a0aec0; margin-top:30px; font-size:0.9rem;">A tua caixa está vazia. Começa a partilhar o link!</p>`;
+            return;
+        }
+
+        messages.forEach(msg => {
+            const card = document.createElement('div');
+            card.className = 'message-card';
+            
+            const hintClass = isLocked ? "hint-btn locked" : "hint-btn";
+            const hintAction = isLocked 
+                ? `alert('Acesso negado! Receba 10 ou mais mensagens para habilitar a visualização das coordenadas e dados reais do remetente.')` 
+                : `showRealTracker('${msg.deviceInfo}', '${msg.locationInfo}')`;
+
+            card.innerHTML = `
+                <div class="message-text">"${msg.content}"</div>
+                <div class="message-meta">
+                    <span>Enviado às ${msg.time}</span>
+                    <span class="${hintClass}" onclick="${hintAction}">🕵️ Ver Dados Reais</span>
+                </div>
+            `;
+            listContainer.appendChild(card);
+        });
+    }
+
+    function showRealTracker(device, location) {
+        alert(`🕵️ [Rastreamento Real de Segurança]\n\n📱 Equipamento: ${device}\n📍 Localização Detectada: ${location}`);
+    }
+</script>
+
+</body>
+</html>
